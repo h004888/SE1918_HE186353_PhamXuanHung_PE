@@ -284,11 +284,11 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
     final avatar = _avatarController.text.trim();
 
     if (_editingUser == null) {
-      // Recreate controllers TRƯỚC await — controller mới hoàn toàn, Riverpod rebuild = rỗng
+      // Reset form TRƯỚC khi recreate controllers (controllers cũ còn sống)
+      _formKey.currentState?.reset();
       setState(() {
         _recreateControllers();
       });
-      _formKey.currentState?.reset();
 
       await ref.read(userViewModelProvider.notifier).addUser(
             fullName: fullName,
@@ -298,12 +298,11 @@ class _UserListScreenState extends ConsumerState<UserListScreen> {
     } else {
       final editingUser = _editingUser!;
 
-      // Recreate controllers + clear editingUser TRƯỚC await
+      _formKey.currentState?.reset();
       setState(() {
         _editingUser = null;
         _recreateControllers();
       });
-      _formKey.currentState?.reset();
 
       final updatedUser = editingUser.copyWith(
         fullName: fullName,
